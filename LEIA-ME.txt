@@ -1,0 +1,29 @@
+=================================================================
+GUIA RÁPIDO DE CONFIGURAÇÃO DO SEU SISTEMA DE GESTÃO
+=================================================================
+
+1. COMO PERSONALIZAR COM OS DADOS DA SUA LOJA:
+   - Abra o arquivo "config.py" usando o Bloco de Notas (ou qualquer editor).
+   - Altere apenas os textos que estão entre aspas (" ").
+   - Exemplo:
+       NOME_LOJA = "Ateliê Encanto"
+       CIDADE_UF = "Florianópolis - SC"
+       COR_PRINCIPAL = "#ec4899"
+   - Salve o arquivo. Não é necessário mexer em nenhum outro código!
+
+2. CHAVE DE SEGURANÇA (CRIPTOGRAFIA DE SESSÃO):
+   - Por padrão, CHAVE_SEGURANCA = "AUTO".
+   - Na primeira vez que o sistema abrir, ele gera automaticamente
+     uma chave criptográfica exclusiva (.secret_key) para a sua loja.
+
+3. COMO ESCOLHER A COR DA SUA MARCA:
+   - Pesquise no Google por "Seletor de cores hex".
+   - Copie o código que começa com # (ex: #2563eb) e cole em COR_PRINCIPAL.
+
+4. PRIMEIRA EXECUÇÃO:
+   - Instale as dependências com o comando:
+     pip install -r requirements.txt
+   - Inicie o sistema com:
+     python app.py
+   - O banco de dados será criado automaticamente na primeira abertura.
+=================================================================

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 720px; margin: 2.5rem auto; background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); text-align: center;">
+    {% if cfg.LOGOTIPO_URL %}
+        <img src="{{ cfg.LOGOTIPO_URL }}" alt="Logo {{ cfg.NOME_LOJA }}" style="max-height: 90px; border-radius: 12px; margin-bottom: 1rem;">
+    {% endif %}
+
+    <span class="badge-destaque" style="margin-bottom: 0.75rem;">{{ cfg.CIDADE_UF }}</span>
+    <h2 style="margin: 0.25rem 0 0.5rem; font-size: 1.9rem; color: var(--cor-primaria);">{{ cfg.NOME_LOJA }}</h2>
+    <p style="color: #475569; font-size: 1.05rem; margin-bottom: 2rem;">{{ cfg.SLOGAN }}</p>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 2rem; text-align: left;">
+        <h3 style="margin: 0 0 0.75rem; font-size: 1rem; color: var(--cor-primaria);">Política de Encomendas & Orçamentos</h3>
+        <ul style="margin: 0; padding-left: 1.25rem; color: #334155; line-height: 1.7; font-size: 0.95rem;">
+            <li><strong>Prazo médio de produção:</strong> {{ cfg.PRAZO_PADRAO_DIAS }} dias úteis após confirmação.</li>
+            <li><strong>Confirmação do pedido:</strong> início da arte/produção mediante sinal de {{ cfg.SINAL_MINIMO_PERCENTUAL }}%.</li>
+            <li><strong>Alterações de arte:</strong> até {{ cfg.LIMITE_REVISOES_ARTE }} revisão(ões) gratuita(s) incluída(s).</li>
+            <li><strong>Pedidos de última hora:</strong> sujeitos a acréscimo de {{ cfg.TAXA_URGENCIA_PERCENTUAL }}% (taxa de urgência).</li>
+        </ul>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+        {% set msg_orcamento = "Olá! Vim pelo site da " ~ cfg.NOME_LOJA ~ " e gostaria de solicitar um orçamento." %}
+        <a href="https://wa.me/{{ cfg.WHATSAPP_LOJA }}?text={{ msg_orcamento | urlencode }}" target="_blank" class="btn-primario">
+            Pedir Orçamento no WhatsApp
+        </a>
+        <a href="{{ url_for('login') }}" class="btn-secundario">
+            Acessar Painel da Loja
+        </a>
+    </div>
+</div>
+{% endblock %}

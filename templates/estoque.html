@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <h2 style="margin: 0;">Estoque de Insumos & Lista de Compras</h2>
+    <p style="margin: 4px 0 0; color: #64748b; font-size: 0.9rem;">
+        Itens abaixo do estoque mínimo entram automaticamente em alerta para reposição.
+    </p>
+</div>
+
+<!-- Adicionar Item ao Estoque -->
+<div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 2rem;">
+    <h3 style="margin-top: 0;">Cadastrar Insumo / Material</h3>
+    <form action="{{ url_for('novo_item_estoque') }}" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Nome do Material</label>
+            <input type="text" name="item" placeholder="Ex: Caneca Branca AAA" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Quantidade Atual</label>
+            <input type="number" name="quantidade" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Estoque Mínimo (Alerta)</label>
+            <input type="number" name="minimo" value="5" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Custo Unitário ({{ cfg.SIMBOLO_MOEDA }})</label>
+            <input type="number" step="0.01" name="custo_unitario" value="0" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="grid-column: 1 / -1; text-align: right;">
+            <button type="submit" class="btn-primario">Adicionar Material</button>
+        </div>
+    </form>
+</div>
+
+<!-- Tabela de Estoque -->
+<div style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="background-color: var(--cor-secundaria); color: var(--cor-primaria);">
+                <th style="padding: 12px;">Material</th>
+                <th style="padding: 12px;">Qtd. Atual</th>
+                <th style="padding: 12px;">Mínimo</th>
+                <th style="padding: 12px;">Custo Unit.</th>
+                <th style="padding: 12px;">Situação</th>
+                <th style="padding: 12px;">Ajustar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in itens %}
+            {% set comprar = i.quantidade <= i.minimo %}
+            <tr style="border-bottom: 1px solid #e2e8f0; background: {{ '#fef2f2' if comprar else 'white' }};">
+                <td style="padding: 12px;"><strong>{{ i.item }}</strong></td>
+                <td style="padding: 12px; font-weight: 700;">{{ i.quantidade }}</td>
+                <td style="padding: 12px;">{{ i.minimo }}</td>
+                <td style="padding: 12px;">{{ cfg.SIMBOLO_MOEDA }} {{ "%.2f"|format(i.custo_unitario) }}</td>
+                <td style="padding: 12px;">
+                    {% if comprar %}
+                        <span style="background: #fee2e2; color: #b91c1c; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">COMPRAR</span>
+                    {% else %}
+                        <span class="badge-destaque">OK</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">
+                    <div style="display: flex; gap: 6px;">
+                        <form action="{{ url_for('ajustar_estoque', id=i.id, acao='menos') }}" method="POST" style="margin:0;">
+                            <button type="submit" style="padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer;">-</button>
+                        </form>
+                        <form action="{{ url_for('ajustar_estoque', id=i.id, acao='mais') }}" method="POST" style="margin:0;">
+                            <button type="submit" style="padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer;">+</button>
+                        </form>
+                        <form action="{{ url_for('excluir_estoque', id=i.id) }}" method="POST" style="margin:0;" onsubmit="return confirm('Remover item?');">
+                            <button type="submit" style="background: #fee2e2; color: #991b1b; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">X</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="padding: 24px; text-align: center; color: #64748b;">
+                    Nenhum material cadastrado no estoque.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

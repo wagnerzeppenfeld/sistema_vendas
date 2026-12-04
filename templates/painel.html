@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+    <div>
+        <h2 style="margin: 0;">Pedidos e Entregas</h2>
+        <span class="badge-destaque">
+            Sinal mínimo: {{ cfg.SINAL_MINIMO_PERCENTUAL }}% • Urgência: +{{ cfg.TAXA_URGENCIA_PERCENTUAL }}% • Revisões: {{ cfg.LIMITE_REVISOES_ARTE }}x
+        </span>
+    </div>
+</div>
+
+<!-- Formulário de Novo Pedido -->
+<div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 2rem;">
+    <h3 style="margin-top: 0;">Novo Pedido</h3>
+    <form action="{{ url_for('novo_pedido') }}" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Cliente</label>
+            <input type="text" name="cliente" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">WhatsApp (DDD + Número)</label>
+            <input type="text" name="whatsapp" placeholder="48999999999" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Produto / Serviço</label>
+            <input type="text" name="produto" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Valor Base ({{ cfg.SIMBOLO_MOEDA }})</label>
+            <input type="number" step="0.01" name="valor_total" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Valor Pago / Sinal ({{ cfg.SIMBOLO_MOEDA }})</label>
+            <input type="number" step="0.01" name="valor_pago" value="0" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Data de Entrega</label>
+            <input type="date" name="data_entrega" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; padding-top: 18px;">
+            <input type="checkbox" id="urgente" name="urgente">
+            <label for="urgente" style="font-size: 0.9rem;">Pedido Urgente (+{{ cfg.TAXA_URGENCIA_PERCENTUAL }}%)</label>
+        </div>
+        <div style="grid-column: 1 / -1;">
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Observações</label>
+            <input type="text" name="observacoes" placeholder="Tema, cores, detalhes da arte..." style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="grid-column: 1 / -1; text-align: right;">
+            <button type="submit" class="btn-primario">Salvar Pedido</button>
+        </div>
+    </form>
+</div>
+
+<!-- Tabela de Pedidos -->
+<div style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="background-color: var(--cor-secundaria); color: var(--cor-primaria);">
+                <th style="padding: 12px;">Entrega</th>
+                <th style="padding: 12px;">Cliente</th>
+                <th style="padding: 12px;">Produto</th>
+                <th style="padding: 12px;">Financeiro</th>
+                <th style="padding: 12px;">Status</th>
+                <th style="padding: 12px;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pedidos %}
+            {% set restante = p.valor_total - p.valor_pago %}
+            {% set msg_wpp = "Olá " ~ p.cliente ~ "! Aqui é da " ~ cfg.NOME_LOJA ~ " (" ~ cfg.CIDADE_UF ~ "). Passando para atualizar sobre o seu pedido de " ~ p.produto ~ " com entrega prevista para " ~ p.data_entrega ~ ". Total: " ~ cfg.SIMBOLO_MOEDA ~ " " ~ "%.2f"|format(p.valor_total) ~ " | Falta pagar: " ~ cfg.SIMBOLO_MOEDA ~ " " ~ "%.2f"|format(restante) ~ "." %}
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 12px; white-space: nowrap;">
+                    <strong>{{ p.data_entrega }}</strong>
+                    {% if p.urgente %}
+                        <span style="background: #fee2e2; color: #b91c1c; font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; margin-left: 4px;">URGENTE</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">
+                    <strong>{{ p.cliente }}</strong>
+                    {% if p.observacoes %}
+                        <div style="font-size: 0.8rem; color: #64748b;">{{ p.observacoes }}</div>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">{{ p.produto }}</td>
+                <td style="padding: 12px; white-space: nowrap;">
+                    <div>Total: <strong>{{ cfg.SIMBOLO_MOEDA }} {{ "%.2f"|format(p.valor_total) }}</strong></div>
+                    <div style="font-size: 0.82rem; color: {{ '#16a34a' if restante <= 0 else '#d97706' }};">
+                        {% if restante <= 0 %}
+                            Pago integralmente
+                        {% else %}
+                            Pago: {{ cfg.SIMBOLO_MOEDA }} {{ "%.2f"|format(p.valor_pago) }} (Falta {{ cfg.SIMBOLO_MOEDA }} {{ "%.2f"|format(restante) }})
+                        {% endif %}
+                    </div>
+                </td>
+                <td style="padding: 12px;">
+                    <form action="{{ url_for('atualizar_status', id=p.id) }}" method="POST">
+                        <select name="status" onchange="this.form.submit()" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: var(--cor-secundaria); color: var(--cor-primaria); font-weight: 600;">
+                            {% for st in ['Aguardando Pagamento', 'Em Arte', 'Em Produção', 'Pronto para Entrega', 'Entregue'] %}
+                                <option value="{{ st }}" {% if p.status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </td>
+                <td style="padding: 12px; white-space: nowrap;">
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <a href="https://wa.me/55{{ p.whatsapp }}?text={{ msg_wpp | urlencode }}" target="_blank" style="text-decoration: none; font-weight: 600; color: #16a34a; font-size: 0.85rem;">
+                            WhatsApp
+                        </a>
+                        {% if restante > 0 %}
+                        <form action="{{ url_for('quitar_pedido', id=p.id) }}" method="POST" style="margin: 0;">
+                            <button type="submit" style="background: #dcfce7; color: #166534; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Quitar</button>
+                        </form>
+                        {% endif %}
+                        <form action="{{ url_for('excluir_pedido', id=p.id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Excluir este pedido?');">
+                            <button type="submit" style="background: #fee2e2; color: #991b1b; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">X</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="padding: 24px; text-align: center; color: #64748b;">
+                    Nenhum pedido cadastrado ainda.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

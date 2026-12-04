@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ cfg.NOME_LOJA }} - Gestão</title>
+    <style>
+        :root {
+            --cor-primaria: {{ cfg.COR_PRINCIPAL }};
+            --cor-secundaria: {{ cfg.COR_SECUNDARIA }};
+            --cor-primaria-escura: color-mix(in srgb, {{ cfg.COR_PRINCIPAL }} 85%, black);
+            --fundo-pagina: #f8fafc;
+            --texto-principal: #1e293b;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; background-color: var(--fundo-pagina); color: var(--texto-principal); }
+
+        header {
+            background-color: var(--cor-primaria);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .marca h1 { margin: 0; font-size: 1.4rem; }
+        .marca small { opacity: 0.9; font-size: 0.85rem; }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+        nav a:hover { background-color: rgba(255,255,255,0.18); }
+
+        .btn-primario {
+            background-color: var(--cor-primaria);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.2s;
+        }
+        .btn-primario:hover { background-color: var(--cor-primaria-escura); }
+
+        .btn-secundario {
+            background-color: var(--cor-secundaria);
+            color: var(--cor-primaria);
+            border: 1px solid var(--cor-primaria);
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.2s;
+        }
+        .btn-secundario:hover { opacity: 0.9; }
+
+        .badge-destaque {
+            background-color: var(--cor-secundaria);
+            color: var(--cor-primaria);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .container { max-width: 1150px; margin: 2rem auto; padding: 0 1rem; }
+        footer { text-align: center; padding: 2rem; color: #64748b; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="{{ url_for('index') }}" style="color: white; text-decoration: none;">
+        <div class="marca" style="display: flex; align-items: center; gap: 12px;">
+            {% if cfg.LOGOTIPO_URL %}
+                <img src="{{ cfg.LOGOTIPO_URL }}" alt="Logo" style="height: 42px; border-radius: 6px;">
+            {% endif %}
+            <div>
+                <h1>{{ cfg.NOME_LOJA }}</h1>
+                <small>{{ cfg.SLOGAN }} • {{ cfg.CIDADE_UF }}</small>
+            </div>
+        </div>
+    </a>
+    {% if session.get('logado') %}
+        <nav style="display: flex; gap: 8px; align-items: center;">
+            <a href="{{ url_for('painel') }}">Pedidos</a>
+            <a href="{{ url_for('estoque') }}">Estoque & Compras</a>
+            <a href="{{ url_for('logout') }}" style="background: rgba(0,0,0,0.15);">Sair</a>
+        </nav>
+    {% else %}
+        <nav>
+            <a href="{{ url_for('login') }}" style="background: rgba(255,255,255,0.2);">Área Restrita</a>
+        </nav>
+    {% endif %}
+</header>
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+                <div style="background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 1rem;">
+                    {{ msg }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<footer>
+    {{ cfg.NOME_LOJA }} • {{ cfg.CIDADE_UF }} • {{ cfg.INSTAGRAM }}
+</footer>
+
+</body>
+</html>
